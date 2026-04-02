@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth System</title>
+    <style>
+        /* --- CSS STYLING --- */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #03195f 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 350px;
+            text-align: center;
+        }
+
+        h2 { color: #4a4a4a; margin-bottom: 20px; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #03195f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #2647a3; }
+
+        .link-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 15px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        #welcomeMsg {
+            font-weight: bold;
+            color: #03195f;
+            margin-bottom: 20px;
+        }
+
+        hr { border: 0; border-top: 1px solid #eee; margin: 20px 0; }
+    </style>
+</head>
+<body>
+
+    <div id="signupView" class="card">
+        <h2>Create Account</h2>
+        <input type="email" id="regEmail" placeholder="Gmail">
+        <input type="password" id="regPass" placeholder="Password">
+        <button onclick="handleSignup()">Sign Up</button>
+        <p class="link-text" onclick="showView('loginView')">Already have an account? Login</p>
+    </div>
+
+    <div id="loginView" class="card" style="display:none;">
+        <h2>Login</h2>
+        <input type="text" id="loginCnic" placeholder="CNIC Number">
+        <input type="text" id="loginName" placeholder="Name">
+        <input type="text" id="loginClass" placeholder="Class">
+        <select id="loginGender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+        <hr>
+        <input type="email" id="loginEmail" placeholder="Gmail">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="handleLogin()">Login</button>
+        <p class="link-text" onclick="showView('signupView')">New here? Create Account</p>
+    </div>
+
+    <div id="dashboardView" class="card" style="display:none;">
+        <h2>Dashboard</h2>
+        <p id="welcomeMsg"></p>
+        <div style="border-top: 1px solid #eee; padding-top: 15px;">
+            <input type="password" id="newPass" placeholder="Enter New Password">
+            <button onclick="updatePassword()">Update Password</button>
+        </div>
+        <button style="background:#e94560; margin-top: 20px;" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let currentUser = null;
+
+        function showView(viewId) {
+            document.getElementById('signupView').style.display = 'none';
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('dashboardView').style.display = 'none';
+            document.getElementById(viewId).style.display = 'block';
+        }
+
+        function handleSignup() {
+            let email = document.getElementById('regEmail').value;
+            let pass = document.getElementById('regPass').value;
+
+            if (!email || !pass) return alert("Please fill Gmail and Password");
+
+            let existing = users.find(function(u) { return u.email === email; });
+            if (existing) return alert("This Gmail is already registered!");
+
+            users.push({ email: email, pass: pass });
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            alert("Account created! Now please log in.");
+            showView('loginView');
+        }
+
+        function handleLogin() {
+            let email = document.getElementById('loginEmail').value;
+            let pass = document.getElementById('loginPass').value;
+
+            if(!document.getElementById('loginCnic').value) return alert("Please enter CNIC");
+
+            let user = users.find(function(u) { 
+                return u.email === email && u.pass === pass; 
+            });
+
+            if (user) {
+                currentUser = user;
+                document.getElementById('welcomeMsg').innerText = "Welcome, " + currentUser.email;
+                showView('dashboardView');
+            } else {
+                alert("Account does not exist or details are wrong. Try creating an account.");
+            }
+        }
+
+        function updatePassword() {
+            if (!currentUser) return showView('loginView');
+            
+            let newPass = document.getElementById('newPass').value;
+            if (!newPass) return alert("Please enter a new password");
+
+            let index = users.findIndex(function(u) { return u.email === currentUser.email; });
+            users[index].pass = newPass;
+            currentUser.pass = newPass; 
+
+            localStorage.setItem('users', JSON.stringify(users));
+            alert("Password updated successfully!");
+            document.getElementById('newPass').value = "";
+        }
+
+        function logout() {
+            currentUser = null;
+            showView('loginView');
+        }
+    </script>
+</body>
+</html>
